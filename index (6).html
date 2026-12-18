@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Height Optimization System 2.2 | The Height Club</title>
+<meta name="description" content="Өсөх боломж чинь үлдсэн эсэхийг мэдээд, түүнийгээ бүрэн ашигла. 200 хүн аль хэдийн авсан.">
+<!-- Bebas Neue, DM Sans кирилл үсэггүй тул монгол үсэгт Oswald, Inter-ийг нөөц болгож нэмсэн -->
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Google Analytics + funnel events (өмнөхтэй ижил нэртэй, GA4 тайлан тасрахгүй) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y4QGBTSHNW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y4QGBTSHNW');
+  function track(name, params){ try{ gtag('event', name, params || {}); }catch(e){} }
+
+  (function(){
+    var q = new URLSearchParams(location.search);
+    track('landing_view', { path: q.get('path') || 'direct', from_quiz: q.has('path') ? 'yes' : 'no', version: 'v3' });
+  })();
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('a,button');
+    if(!el) return;
+    var href = el.getAttribute('href') || '';
+    if(href.indexOf('shop.mn') > -1)          track('pay_open', { place: el.dataset.place || '' });
+    else if(href === '#offer')                track('offer_click');
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var offer = document.getElementById('offer');
+    if(!offer || !('IntersectionObserver' in window)) return;
+    var seen = false;
+    new IntersectionObserver(function(entries){
+      if(!seen && entries[0].isIntersecting){ seen = true; track('offer_view'); }
+    }, { threshold: 0.4 }).observe(offer);
+  });
+</script>
+
+<style>
+  :root{--black:#0a0a0a;--white:#f5f5f0;--blue:#3B5BFF;--blue-dark:#2a45e8;--gray:#141414;--gray2:#1e1e1e;--muted:#8a8a8a;--green:#4cd964}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:'DM Sans','Inter',sans-serif;overflow-x:hidden;max-width:480px;margin:0 auto;line-height:1.6}
+  .H{font-family:'Bebas Neue','Oswald',sans-serif;letter-spacing:.5px}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.94);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #1a1a1a}
+  .logo{font-family:'Bebas Neue','Oswald',sans-serif;font-size:20px;letter-spacing:3px}
+  .blue{color:var(--blue)}
+  .nav-btn{background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none}
+
+  /* HERO */
+  .hero{padding:34px 20px 26px;text-align:center;animation:fadeUp .5s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(76,217,100,.1);border:1px solid rgba(76,217,100,.35);color:#7de896;font-size:12px;font-weight:700;padding:6px 14px;border-radius:100px;margin-bottom:20px}
+  h1{font-family:'Bebas Neue','Oswald',sans-serif;font-size:clamp(40px,11vw,58px);line-height:1;letter-spacing:.5px;margin-bottom:16px;text-transform:uppercase}
+  .hero-sub{font-size:16px;color:#b5b5b5;margin-bottom:22px;padding:0 4px}
+  .hero-sub b{color:#fff}
+
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+  .res{background:var(--gray);border:1px solid #232323;border-radius:12px;padding:12px 4px;text-align:center}
+  .res b{display:block;font-family:'Bebas Neue','Oswald',sans-serif;font-size:26px;line-height:1.05;color:var(--green)}
+  .res span{font-size:11px;color:var(--muted)}
+  .res-note{font-size:11px;color:#666;margin-bottom:20px}
+
+  .cta{display:block;width:100%;background:var(--blue);color:#fff;font-size:16px;font-weight:700;padding:18px;border-radius:12px;border:none;cursor:pointer;text-align:center;text-decoration:none;letter-spacing:.3px;margin-bottom:10px;transition:background .2s;font-family:inherit}
+  .cta:hover{background:var(--blue-dark)} .cta:active{transform:scale(.98)}
+  .cta.ghost{background:var(--gray2);border:1px solid #333;color:#ddd;font-size:15px;font-weight:600}
+
+  .path-box{display:none;background:#0d1433;border:1px solid rgba(59,91,255,.4);border-radius:14px;padding:16px;margin:0 20px 6px;font-size:14px;color:#b8c6f5}
+  .path-box b{color:#fff}
+
+  .div{height:1px;background:#181818;margin:34px 20px}
+  .sec{padding:0 20px}
+  .sec-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);text-align:center;margin-bottom:12px}
+  h2{font-family:'Bebas Neue','Oswald',sans-serif;font-size:clamp(30px,8.5vw,40px);line-height:1.05;text-align:center;margin-bottom:18px;text-transform:uppercase}
+  .p{font-size:14px;color:#aaa;margin-bottom:12px;text-align:center}
+
+  .pain{list-style:none}
+  .pain li{position:relative;padding:12px 0 12px 30px;border-bottom:1px solid #1a1a1a;font-size:15px;color:#ccc}
+  .pain li:last-child{border-bottom:none}
+  .pain li:before{content:"✕";position:absolute;left:4px;color:#ff6b6b;font-weight:800}
+
+  .proof img{width:100%;border-radius:12px;margin-bottom:10px;display:block;border:1px solid #1e1e1e}
+  .proof-note{font-size:12px;color:#666;text-align:center;line-height:1.5;margin-top:4px}
+
+  .window{background:linear-gradient(135deg,#1a1208,#0f0b05);border:1px solid #3a2a10;border-radius:16px;padding:20px 18px;text-align:center}
+  .window .H{font-size:28px;color:#ffb547;margin-bottom:6px}
+  .window p{font-size:14px;color:#c9b89a}
+
+  /* OFFER */
+  .offer{background:var(--gray);border:2px solid var(--blue);border-radius:18px;padding:22px 18px}
+  .stack{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #222;font-size:15px}
+  .stack:last-of-type{border-bottom:none}
+  .stack small{display:block;color:#9a9a9a;font-size:13px;font-weight:400;margin-top:2px;line-height:1.4}
+  .stack .v{color:var(--blue);font-weight:700;white-space:nowrap;font-size:14px}
+  .total{display:none;text-align:center;margin-top:14px;font-size:14px;color:var(--muted)}
+  .total s{color:#777}
+  .price{text-align:center;margin:16px 0 4px}
+  .price-lbl{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .price-num{font-family:'Bebas Neue','Oswald',sans-serif;font-size:62px;line-height:1;color:#fff}
+  .price-note{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .bonus{display:none;margin-top:10px;border:1px dashed var(--green);border-radius:12px;padding:12px;font-size:14px}
+  .bonus b{color:var(--green)}
+  .bonus small{display:block;color:#9a9a9a;font-size:12.5px;margin-top:3px}
+  .countdown-wrap{display:none;margin:12px 0 4px}
+  .cd-top{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:8px}
+  .countdown{display:flex;justify-content:center;gap:6px}
+  .cd-block{background:#0a0a0a;border:1px solid #222;border-radius:10px;padding:8px 10px;min-width:56px;text-align:center}
+  .cd-num{font-family:'Bebas Neue','Oswald',sans-serif;font-size:28px;color:var(--green);line-height:1;display:block}
+  .cd-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+  .g-box{background:linear-gradient(135deg,#0d1433,#0a0f28);border:1px solid rgba(59,91,255,.3);border-radius:16px;padding:22px 18px;text-align:center}
+  .g-icon{font-size:40px;display:block;margin-bottom:8px}
+  .g-title{font-family:'Bebas Neue','Oswald',sans-serif;font-size:30px;margin-bottom:6px}
+  .g-desc{font-size:14px;color:#aaa}
+
+
+  .faq-item{border-bottom:1px solid #181818;padding:15px 0}
+  .faq-q{font-size:15px;font-weight:700;margin-bottom:5px}
+  .faq-a{font-size:14px;color:var(--muted)}
+
+  .final{padding:34px 20px 40px;text-align:center}
+  .final h2{font-size:clamp(34px,9.5vw,46px);margin-bottom:10px}
+  .final p{font-size:15px;color:#999;margin-bottom:22px}
+  footer{text-align:center;font-size:11px;color:#555;padding:0 20px 110px}
+
+  .sticky{position:fixed;bottom:0;left:50%;transform:translate(-50%,110%);width:100%;max-width:480px;padding:12px 20px;background:rgba(10,10,10,.96);border-top:1px solid #1e1e1e;z-index:60;transition:transform .25s}
+  .sticky.show{transform:translate(-50%,0)}
+  .sticky .cta{margin:0}
+</style>
+</head>
+<body>
+
+<script>
+  // ===== ТОХИРГОО: зөвхөн энд өөрчил =====
+  const CONFIG = {
+    price: '39,000₮',                 // Shop.mn дээрх одоогийн үнэтэй ЯГ ижил байх ёстой
+    buyers: '200',                    // Нийт хэдэн хүн авсан (таны хэлсэн тоо)
+    shopUrl: 'https://theheight-free.shop.mn/product/32188262',
+
+    // Зүйл бүрийн үнэ цэнэ (Hormozi-гийн stack). Хоосон ('') бол үнэ цэнийн багана, "Нийт үнэ цэнэ" мөр харагдахгүй.
+    // Тусад нь зарвал тэр үнээр зарахад бэлэн дүнгээ л бич. Жишээ: '15,000₮'
+    values: { book:'', test:'', gaps:'', program:'', myths:'', doctor:'', updates:'' },
+    totalValue: '',                   // Жишээ: '70,000₮'. Хоосон бол харагдахгүй.
+
+    // Хугацаатай бонус (заавал биш). title, deadline хоёулаа бөглөгдсөн, хугацаа нь дуусаагүй үед л харагдана.
+    // deadline жишээ: '2026-12-31T23:59:00+08:00'. Хугацаа дуусахад өөрөө нуугдана. Хугацааг бүү сунга.
+    bonus: { title:'', desc:'', deadline:'' }
+  };
+</script>
+
+<nav>
+  <div class="logo">THE <span class="blue">HEIGHT</span> CLUB</div>
+  <a class="nav-btn" href="#offer">Авах</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div class="badge">✅ <span class="js-buyers"></span> хүн аль хэдийн авсан</div>
+  <h1>Өндөр болохыг<br><span class="blue">хүсэж</span> байна уу?</h1>
+  <p class="hero-sub">Өсөх боломж чинь үлдсэн эсэхийг <b>таамгаар биш, хэмжилтээр</b> мэд. Үлдсэн бол түүнийгээ бүрэн ашигла. Юу хийхээ бодох хэрэггүй: <b>30 хоногийн хөтөлбөр</b> өдөр бүр яг юу хийхийг хэлнэ.</p>
+
+  <!-- Худалдан авагчдын бодит үр дүн (доорх screenshot-уудаас) -->
+  <div class="results">
+    <div class="res"><b>+4 см</b><span>3 сард</span></div>
+    <div class="res"><b>170→173</b><span>2 сард</span></div>
+    <div class="res"><b>165→170</b><span>см</span></div>
+  </div>
+  <p class="res-note">Худалдан авагчдын өөрсдийн бичсэн үр дүн. Хүн бүрийнх нас, удамшил, хэрэгжүүлэлтээс хамаарч өөр.</p>
+
+  <a href="#offer" class="cta">ЮУ АВАХАА ХАРАХ →</a>
+  <a href="#proof" class="cta ghost">Сэтгэгдлүүдийг унших ↓</a>
+</div>
+
+<!-- Quiz-ээс ирсэн бол харагдана (?path=A&gaps=3) -->
+<div class="path-box" id="pathBox"></div>
+
+<div class="div"></div>
+
+<!-- ============ ЗОВЛОН ============ -->
+<div class="sec">
+  <div class="sec-label">Танил уу?</div>
+  <h2>Хичээгээд байгаа ч <span class="blue">ахиц</span> алга</h2>
+  <ul class="pain">
+    <li>TikTok-оос санамсаргүй дасгал хийгээд 2 долоо хоногийн дараа орхисон</li>
+    <li>"30 хоногт 10 см" гэх бүтээгдэхүүнд мөнгө үрэх гэж байсан</li>
+    <li>"Монгол эр 25 хүртэл өсдөг" гэж сонсоод хүлээсээр байгаа</li>
+    <li>Өсөх боломж үлдсэн эсэхээ огт мэдэхгүй</li>
+  </ul>
+  <p class="p" style="margin-top:14px">Асуудал нь чиний хичээл зүтгэлд биш. <b style="color:#fff">Зөв дараалал, зөв мэдээлэл</b> дутаж байна.</p>
+</div>
+
+<div class="div"></div>
+
+<!-- ============ НОТОЛГОО ============ -->
+<div class="sec" id="proof">
+  <div class="sec-label">Худалдан авагчдын бичсэн</div>
+  <h2><span class="blue js-buyers"></span> хүнээс <span class="blue">заримынх</span> нь</h2>
+  <div class="proof">
+    <img src="https://raw.githubusercontent.com/theheightclub/mn/main/6.jpeg" alt="3 сарын хугацаанд 4 см өссөн гэсэн сэтгэгдэл" loading="lazy">
+    <img src="https://raw.githubusercontent.com/theheightclub/mn/main/4.jpeg" alt="170 см-ээс 173 см болсон гэсэн сэтгэгдэл" loading="lazy">
+    <img src="https://raw.githubusercontent.com/theheightclub/mn/main/3.jpeg" alt="Номоо яг дагаад 1 сард 2 см нэмэгдсэн гэсэн сэтгэгдэл" loading="lazy">
+    <img src="https://raw.githubusercontent.com/theheightclub/mn/main/5.jpeg" alt="165-аас 170 болсон гэсэн сэтгэгдэл" loading="lazy">
+    <!-- 1.jpeg ("7 хоногт 1 см") ба 2.jpeg ("16 хоногт 2 см") хоёрыг санаатайгаар хассан:
+         номын 2-р бүлэгт "өглөө, оройн өндөр 1.5 см зөрдөг, богино хугацааны ахиц өсөлт биш" гэж бичсэн тул
+         эдгээр нь номтойгоо зөрчилдөж, ухаалаг уншигч, эцэг эх хоёрын итгэлийг унагана. -->
+  </div>
+  <p class="proof-note">Өмнөх хувилбарыг авсан хүмүүсийн өөрсдийн бичсэн мессеж, засваргүй. Хүн бүрийн үр дүн нас, удамшил, хэрэгжүүлэлтээс шалтгаалж өөр өөр байна.</p>
+</div>
+
+<div class="div"></div>
+
+<!-- ============ ЯАГААД ОДОО ============ -->
+<div class="sec">
+  <div class="window">
+    <div class="H">⏳ Өсөлтийн хавтан хүлээдэггүй</div>
+    <p>Хавтан хаагдсаны дараа алдсан боломжоо нөхөх арга байхгүй. Өсөж байгаа эсэхээ эрт мэдэх тусам ашиглах хугацаа чинь урт.</p>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ============ САНАЛ (STACK) ============ -->
+<div class="sec" id="offer">
+  <div class="offer">
+    <div class="sec-label">Чи авах зүйлс</div>
+
+    <div class="stack"><span><b>📘 Height Optimization System 2.2</b><small>Шинжлэх ухааны баримттай, эх сурвалж бүртэй бүрэн ном</small></span><span class="v" data-k="book">✓</span></div>
+    <div class="stack"><span><b>🧪 Өсөх боломжийн тест + чиний зам</b><small>Өсөж байгаа эсэхээ таамгаар биш, хэмжилтээр мэд</small></span><span class="v" data-k="test">✓</span></div>
+    <div class="stack"><span><b>🔍 "Хаана гацаж байна вэ?" шалгах хуудас</b><small>Өсөлтийг чинь юу саатуулж байгааг 2 минутад ол</small></span><span class="v" data-k="gaps">✓</span></div>
+    <div class="stack"><span><b>📅 30 хоногийн хөтөлбөр</b><small>Өдөр бүр юу хийхээ бодох хэрэггүй, зөвхөн дага</small></span><span class="v" data-k="program">✓</span></div>
+    <div class="stack"><span><b>🚫 Худал амлалтын жагсаалт</b><small>Ажилладаггүй бүтээгдэхүүнд нэг ч төгрөг бүү үр</small></span><span class="v" data-k="myths">✓</span></div>
+    <div class="stack"><span><b>🩺 Эмчид хэзээ хандах шинжүүд</b><small>Эмчлэх боломжтой шалтгааныг цагт нь ол</small></span><span class="v" data-k="doctor">✓</span></div>
+    <div class="stack"><span><b>🔄 Ирээдүйн бүх шинэчлэл</b><small>Шинэ хувилбар гарахад дахиж төлөхгүй</small></span><span class="v" data-k="updates">✓</span></div>
+
+    <div class="bonus" id="bonusRow"><b>🎁 БОНУС: <span id="bonusTitle"></span></b><small id="bonusDesc"></small><small>Зөвхөн <span id="bonusDate"></span> 23:59 хүртэл авсан хүмүүст.</small></div>
+    <div class="countdown-wrap" id="cdWrap">
+      <div class="cd-top">Бонус дуусах хүртэл</div>
+      <div class="countdown">
+        <div class="cd-block"><span class="cd-num" id="cdD">00</span><div class="cd-lbl">өдөр</div></div>
+        <div class="cd-block"><span class="cd-num" id="cdH">00</span><div class="cd-lbl">цаг</div></div>
+        <div class="cd-block"><span class="cd-num" id="cdM">00</span><div class="cd-lbl">мин</div></div>
+        <div class="cd-block"><span class="cd-num" id="cdS">00</span><div class="cd-lbl">сек</div></div>
+      </div>
+    </div>
+
+    <div class="total" id="totalRow">Нийт үнэ цэнэ: <s id="totalVal"></s></div>
+    <div class="price">
+      <div class="price-lbl">Чи төлөх нь</div>
+      <div class="price-num js-price"></div>
+      <div class="price-note">Нэг удаа төлнө · QPay · PDF имэйлээр шууд ирнэ</div>
+    </div>
+    <a href="#" class="cta js-shop" data-place="offer" style="margin-top:14px">ОДОО АВАХ →</a>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ============ БАТАЛГАА (одоогийн live хуудасны нөхцөл хэвээр) ============ -->
+<div class="sec" id="guarantee">
+  <div class="g-box">
+    <span class="g-icon">🛡️</span>
+    <div class="g-title">ЭРСДЭЛГҮЙ</div>
+    <div class="g-desc">Уншаад өмнө нь мэдээгүй нэг ч шинэ зүйл олоогүй бол 7 хоногийн дотор DM бичээрэй. Мөнгийг чинь буцаана.</div>
+  </div>
+</div>
+
+<div class="div"></div>
+
+<!-- ============ АСУУЛТ ============ -->
+<div class="sec">
+  <div class="sec-label">Түгээмэл асуулт</div>
+  <div class="faq-item"><div class="faq-q">18-аас дээш настай. Надад хэрэгтэй юу?</div>
+    <div class="faq-a">Тийм. Цөөн хүн 21–22 нас хүртэл өсдөг. Чи тэдний нэг эсэхийг ном хэмжилтээр тогтоохыг заана. Өсөлт чинь дууссан ч гэсэн бодит өндрөө нуулгүй харуулах хэсэг бий.</div></div>
+  <div class="faq-item"><div class="faq-q">Хэдэн см өсгөнө гэж амлах уу?</div>
+    <div class="faq-a">Тоо амлахгүй, учир нь хүн бүрийн нас, удамшил өөр. Тоо амладаг хүн худлаа хэлж байна. Ном чамд өсөх боломжоо бүрэн ашиглах системийг өгнө. Бусдын хүрсэн үр дүнг дээрх сэтгэгдлүүдээс хар.</div></div>
+  <div class="faq-item"><div class="faq-q">Бэлдмэл, тоног төхөөрөмж хэрэгтэй юу?</div>
+    <div class="faq-a">Үгүй. Утас, хана, хэмжих тууз хангалттай. Ном ямар ч бэлдмэл зарахгүй.</div></div>
+  <div class="faq-item"><div class="faq-q">Төлсний дараа хэр удаж авах вэ?</div>
+    <div class="faq-a">QPay-ээр төлмөгц PDF ном имэйл рүү чинь шууд очно. Ирэхгүй бол спам хавтсаа шалгаарай.</div></div>
+  <div class="faq-item"><div class="faq-q">Хуучин хувилбарыг авсан. Шинийг дахин авах уу?</div>
+    <div class="faq-a">Үгүй. Instagram-аар DM бичвэл шинэ хувилбарыг үнэгүй илгээнэ.</div></div>
+</div>
+
+<!-- ============ ТӨГСГӨЛ ============ -->
+<div class="final">
+  <h2>Удамшлаа чи сонгоогүй.<br><span class="blue">Хэр бүрэн ашиглахаа</span><br>чи шийднэ.</h2>
+  <p><span class="js-buyers"></span> хүн аль хэдийн эхэлсэн. Чиний ээлж.</p>
+  <a href="#" class="cta js-shop" data-place="final">ОДОО АВАХ · <span class="js-price"></span> →</a>
+</div>
+
+<footer>© 2026 The Height Club · Энэ ном эмчийн зөвлөгөөг орлохгүй.</footer>
+
+<div class="sticky" id="sticky"><a href="#offer" class="cta">АВАХ · <span class="js-price"></span> →</a></div>
+
+<script>
+  const $$ = s => document.querySelectorAll(s);
+  $$('.js-price').forEach(e => e.textContent = CONFIG.price);
+  $$('.js-buyers').forEach(e => e.textContent = CONFIG.buyers);
+  $$('.js-shop').forEach(e => e.href = CONFIG.shopUrl);
+
+  // Үнэ цэнийн багана (бөглөсөн үед л)
+  (function(){
+    let any = false;
+    $$('.stack .v').forEach(el => {
+      const v = CONFIG.values[el.dataset.k];
+      if(v){ el.textContent = v; any = true; }
+    });
+    if(any && CONFIG.totalValue){
+      document.getElementById('totalVal').textContent = CONFIG.totalValue;
+      document.getElementById('totalRow').style.display = 'block';
+    }
+  })();
+
+  // Quiz-ийн дүнгээр хувийн мөр (заахгүй, зөвхөн чиглүүлнэ)
+  (function(){
+    const q = new URLSearchParams(location.search), p = q.get('path'), g = parseInt(q.get('gaps') || '0', 10);
+    const txt = {
+      A: '<b>Тестийн дүнгээр чи A замд байна: өсөж байгаа.</b> Цонх чинь нээлттэй. Ном яг чиний замд юу хийхийг алхам алхмаар хэлнэ.',
+      B: '<b>Тестийн дүнгээр чи B замд байна: тодорхойгүй.</b> Эхний алхам бол өсөж байгаа эсэхээ баттай мэдэх. Ном үүнийг яаж хийхийг хэлнэ.',
+      C: '<b>Тестийн дүнгээр чи C замд байна.</b> Ном эхлээд үүнийг хэмжилтээр баталгаажуулж, дараа нь чиний замд юу хийхийг хэлнэ.'
+    }[p];
+    if(!txt) return;
+    const box = document.getElementById('pathBox');
+    box.innerHTML = txt + (g > 0 ? ' Тест чинь <b>' + g + ' гацаа</b> илрүүлсэн.' : '');
+    box.style.display = 'block';
+  })();
+
+  // Хугацаатай бонус + timer (CONFIG.bonus бөглөсөн үед л)
+  (function(){
+    const b = CONFIG.bonus;
+    if(!b.title || !b.deadline) return;
+    const end = new Date(b.deadline).getTime(); if(isNaN(end)) return;
+    const pad = n => String(n).padStart(2, '0'), w = document.getElementById('cdWrap'), row = document.getElementById('bonusRow');
+    document.getElementById('bonusTitle').textContent = b.title;
+    document.getElementById('bonusDesc').textContent = b.desc || '';
+    const dt = new Date(end);
+    document.getElementById('bonusDate').textContent = (dt.getMonth() + 1) + '-р сарын ' + dt.getDate();
+    (function tick(){
+      const d = end - Date.now(); if(d <= 0){ w.style.display = 'none'; row.style.display = 'none'; return; }
+      w.style.display = 'block'; row.style.display = 'block'; const s = Math.floor(d / 1000);
+      cdD.textContent = pad(Math.floor(s / 86400)); cdH.textContent = pad(Math.floor(s % 86400 / 3600));
+      cdM.textContent = pad(Math.floor(s % 3600 / 60)); cdS.textContent = pad(s % 60);
+      setTimeout(tick, 1000);
+    })();
+  })();
+
+  // Доод CTA
+  const sticky = document.getElementById('sticky'), offer = document.getElementById('offer');
+  addEventListener('scroll', () => {
+    const r = offer.getBoundingClientRect(), inOffer = r.top < innerHeight && r.bottom > 0;
+    sticky.classList.toggle('show', scrollY > innerHeight * .8 && !inOffer);
+  }, { passive: true });
+</script>
+</body>
+</html>
